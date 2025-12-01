@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P&G.com - Watch & Download Movies</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a1a0f;
+            --dark: #112211;
+            --green: #00ff88;
+            --lightgreen: #00cc66;
+            --text: #e0e0e0;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family: 'Poppins', sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+        header { background:var(--dark); padding:1rem 0; position:fixed; width:100%; top:0; z-index:1000; box-shadow:0 4px 20px rgba(0,255,136,0.3); }
+        .container { width:90%; max-width:1200px; margin:0 auto; }
+        .flex { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:15px; }
+        .logo { font-size:2.5rem; font-weight:bold; color:var(--green); }
+        .search-bar input { width:100%; max-width:500px; padding:14px 25px; border:none; border-radius:50px; background:#223322; color:white; font-size:1rem; }
+        select { padding:10px 15px; border-radius:10px; background:var(--dark); color:white; border:2px solid var(--green); font-weight:600; }
+
+        nav a { color:var(--text); margin:0 15px; text-decoration:none; font-weight:600; transition:0.3s; }
+        nav a:hover { color:var(--green); }
+        .mobile-menu { display:none; font-size:2rem; color:var(--green); cursor:pointer; }
+
+        main { margin-top:100px; padding:2rem 0; }
+        .section-title {
+            font-size:2.2rem; margin:3.5rem 0 1.8rem; color:var(--green);
+            border-left:7px solid var(--green); padding-left:18px;
+            display:flex; align-items:center; gap:15px;
+        }
+        .movies-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px,1fr)); gap:28px; }
+        .movie-card { background:var(--dark); border-radius:18px; overflow:hidden; transition:0.4s; box-shadow:0 6px 25px rgba(0,0,0,0.7); }
+        .movie-card:hover { transform:translateY(-15px); box-shadow:0 30px 50px rgba(0,255,136,0.4); }
+        .movie-card img { width:100%; height:280px; object-fit:cover; }
+        .movie-info { padding:18px; text-align:center; }
+        .movie-title { font-weight:bold; color:var(--green); font-size:1.15rem; margin-bottom:12px; }
+        .btn-group { display:flex; gap:10px; }
+        .btn { flex:1; padding:12px; border:none; border-radius:50px; font-weight:bold; cursor:pointer; transition:0.3s; font-size:0.95rem; }
+        .watch-btn { background:var(--green); color:black; }
+        .download-btn { background:#0066ff; color:white; }
+        .btn:hover { transform:scale(1.05); opacity:0.9; }
+
+        .modal { display:none; position:fixed; z-index:2000; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.95); justify-content:center; align-items:center; }
+        .modal-content { background:var(--dark); padding:35px; border-radius:20px; width:90%; max-width:420px; text-align:center; border:3px solid var(--green); }
+        .close { color:var(--green); float:right; font-size:30px; font-weight:bold; cursor:pointer; }
+
+        .social-icons a { color:var(--text); font-size:2rem; margin:0 12px; transition:0.3s; }
+        .social-icons a:hover { color:var(--green); transform:translateY(-6px); }
+
+        footer { background:var(--dark); padding:4rem 0 2rem; text-align:center; margin-top:8rem; }
+        .whatsapp-link { color:var(--green); text-decoration:none; font-weight:bold; font-size:1.3rem; }
+
+        @media (max-width:992px) {
+            .desktop-nav { display:none; }
+            .mobile-menu { display:block; }
+            .mobile-nav { position:fixed; top:80px; left:0; width:100%; background:var(--dark); padding:1.5rem 0; display:none; flex-direction:column; z-index:999; }
+            .mobile-nav a { padding:1.2rem; text-align:center; border-bottom:1px solid #334433; font-size:1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container flex">
+        <div class="logo">P&G.com</div>
+        
+        <div class="search-bar">
+            <input type="text" placeholder="Search movies, series..." id="searchInput">
+        </div>
+
+        <select class="lang-select" onchange="changeLanguage(this.value)">
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+            <option value="sw">Swahili</option>
+            <option value="es">Español</option>
+            <option value="zh">中文</option>
+            <option value="rw">Kinyarwanda</option>
+        </select>
+
+        <nav class="desktop-nav">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#help">Help</a>
+            <a href="#privacy">Privacy</a>
+            <a href="#" onclick="openModal('loginModal')">Login</a>
+            <a href="#" onclick="openModal('signupModal')" style="color:var(--green)">Sign Up</a>
+        </nav>
+        <div class="mobile-menu" onclick="toggleMenu()">Menu</div>
+    </div>
+    <div class="mobile-nav" id="mobileNav">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#help">Help</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#" onclick="openModal('loginModal')">Login</a>
+        <a href="#" onclick="openModal('signupModal')">Sign Up</a>
+    </div>
+</header>
+
+<main class="container" id="home">
+
+    <h1 class="section-title"><i class="fas fa-clock"></i> <span data-en="Recent Movies" data-fr="Films Récents" data-sw="Filamu Mpya" data-es="Películas Recientes" data-zh="最新电影" data-rw="Filime Zishya">Recent Movies</span></h1>
+    <div class="movies-grid" id="recent"></div>
+
+    <h1 class="section-title"><i class="fas fa-fire"></i> <span data-en="Trending Now" data-fr="Tendance" data-sw="Zinavuma" data-es="Tendencias" data-zh="热门电影" data-rw="Byiganjemo">Trending Now</span></h1>
+    <div class="movies-grid" id="trending"></div>
+
+    <h1 class="section-title"><i class="fas fa-tv"></i> <span data-en="Series" data-fr="Séries" data-sw="Series" data-es="Series" data-zh="电视剧" data-rw="Amakinamico">Series</span></h1>
+    <div class="movies-grid" id="series"></div>
+
+    <h1 class="section-title"><i class="fas fa-fist-raised"></i> <span data-en="Action" data-fr="Action" data-sw="Hatari" data-es="Acción" data-zh="动作片" data-rw="Ibikorwa">Action</span></h1>
+    <div class="movies-grid" id="action"></div>
+
+    <h1 class="section-title"><i class="fas fa-heart"></i> <span data-en="Romance" data-fr="Romance" data-sw="Mapenzi" data-es="Romance" data-zh="爱情片" data-rw="Inshuti">Romance</span></h1>
+    <div class="movies-grid" id="romance"></div>
+
+    <h1 class="section-title"><i class="fas fa-ghost"></i> <span data-en="Horror" data-fr="Horreur" data-sw="Hofu" data-es="Terror" data-zh="恐怖片" data-rw="Ubwoba">Horror</span></h1>
+    <div class="movies-grid" id="horror"></div>
+
+    <h1 class="section-title"><i class="fas fa-child"></i> <span data-en="Cartoons" data-fr="Dessins Animés" data-sw="Katuni" data-es="Dibujos" data-zh="卡通" data-rw="Amashusho y'Abana">Cartoons</span></h1>
+    <div class="movies-grid" id="cartoons"></div>
+
+    <!-- About Us -->
+    <div id="about" style="margin:120px 0; padding:4rem; background:var(--dark); border-radius:25px; text-align:center;">
+        <h2 style="font-size:3.5rem; color:var(--green); margin-bottom:1rem;">P&G.com</h2>
+        <p style="font-size:1.4rem;">Best Movie Platform in Rwanda</p>
+        <p style="margin:20px 0; font-size:1.2rem;">
+            Created by: <strong>Gahima Edson</strong> & <strong>Pacifique Ishimwe</strong><br>
+            School: <strong>Lycée du Lac Muhazi (ASPEJ)</strong>
+        </p>
+        <p style="margin:30px 0;">Contact us on WhatsApp:</p>
+        <p><a href="https://wa.me/250793673812" class="whatsapp-link">Gahima Edson - 0793673812</a></p>
+        <p><a href="https://wa.me/250795958030" class="whatsapp-link">Pacifique Ishimwe - 0795958030</a></p>
+        <div class="social-icons" style="margin-top:40px;">
+            <a href="https://instagram.com/pac_fique9" target="_blank"><i class="fab fa-instagram"></i></a>
+            <a href="https://facebook.com/pac_fique9" target="_blank"><i class="fab fa-facebook"></i></a>
+            <a href="https://x.com/gahimaedson" target="_blank"><i class="fab fa-x-twitter"></i></a>
+            <a href="https://t.me/+250793673812" target="_blank"><i class="fab fa-telegram"></i></a>
+        </div>
+    </div>
+
+    <!-- Help Center -->
+    <div id="help" style="margin:100px 0; padding:3rem; background:var(--dark); border-radius:20px;">
+        <h2 style="font-size:2.8rem; color:var(--green); text-align:center; margin-bottom:2rem;">Help Center</h2>
+        <ul style="max-width:800px; margin:0 auto; font-size:1.2rem; line-height:2.2;">
+            <li>How to download? → Click the blue "Download" button</li>
+            <li>Want a movie not listed? → WhatsApp us!</li>
+            <li>All downloads are free and fast</li>
+            <li>Having issues? → Message us on WhatsApp</li>
+        </ul>
+    </div>
+
+    <!-- Privacy Policy -->
+    <div id="privacy" style="margin:100px 0; padding:3rem; background:var(--dark); border-radius:20px; color:#ccc;">
+        <h2 style="font-size:2.8rem; color:var(--green); text-align:center; margin-bottom:2rem;">Privacy Policy</h2>
+        <p style="max-width:900px; margin:0 auto 1.5rem; text-align:justify; line-height:1.8;">
+            We do not collect any personal information. No sign-up required. No tracking. No cookies. 
+            All movie links are from public sources. We are not responsible for external content. 
+            By using P&G.com, you agree to use it legally in Rwanda.
+        </p>
+        <p style="text-align:center; color:var(--green); margin-top:2rem;">© 2025 P&G.com - Made with love in Rwanda</p>
+    </div>
+</main>
+
+<footer>
+    <p>© 2025 P&G.com - All Rights Reserved | Made in Rwanda</p>
+    <div class="social-icons" style="margin-top:15px;">
+        <a href="https://instagram.com/pac_fique9"><i class="fab fa-instagram"></i></a>
+        <a href="https://facebook.com/pac_fique9"><i class="fab fa-facebook"></i></a>
+        <a href="https://x.com/gahimaedson"><i class="fab fa-x-twitter"></i></a>
+        <a href="https://t.me/+250793673812"><i class="fab fa-telegram"></i></a>
+    </div>
+</footer>
+
+<!-- Modals -->
+<div id="signupModal" class="modal"><div class="modal-content">
+    <span class="close" onclick="closeModal('signupModal')">×</span>
+    <h2 style="color:var(--green)">Create Free Account</h2>
+    <input type="text" placeholder="Name" style="width:100%; padding:12px; margin:10px 0; border-radius:10px; border:none;">
+    <input type="email" placeholder="Email" style="width:100%; padding:12px; margin:10px 0; border-radius:10px; border:none;">
+    <input type="password" placeholder="Password" style="width:100%; padding:12px; margin:10px 0; border-radius:10px; border:none;">
+    <button style="background:var(--green); color:black; padding:14px; width:100%; border:none; border-radius:50px; font-weight:bold; margin-top:15px;">Sign Up</button>
+</div></div>
+
+<div id="loginModal" class="modal"><div class="modal-content">
+    <span class="close" onclick="closeModal('loginModal')">×</span>
+    <h2 style="color:var(--green)">Welcome Back</h2>
+    <input type="email" placeholder="Email" style="width:100%; padding:12px; margin:10px 0; border-radius:10px; border:none;">
+    <input type="password" placeholder="Password" style="width:100%; padding:12px; margin:10px 0; border-radius:10px; border:none;">
+    <button style="background:var(--green); color:black; padding:14px; width:100%; border:none; border-radius:50px; font-weight:bold; margin-top:15px;">Login</button>
+</div></div>
+
+<script>
+// FULL MOVIE LIST - Just add new movies here (easy!)
+const movies = [
+    {title:"Deadpool & Wolverine", category:["recent","trending","action"], img:"https://image.tmdb.org/t/p/w600_and_h900_bestv2/8cdWjvZQUExUUTzyp4t6EDMUBj8.jpg"},
+    {title:"Inside Out 2", category:["cartoons","recent","trending"], img:"https://image.tmdb.org/t/p/w600_and_h900_bestv2/vpnVM9B6NMmQpWeZvzLvDESb2fY.jpg"},
+    {title:"Money Heist", category:["series","trending"], img:"https://image.tmdb.org/t/p/w600_and_h900_bestv2/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg"},
+    {title:"Your Name", category:["romance","trending"], img:"https://image.tmdb.org/t/p/w600_and_h900_bestv2/q719jXBnmshZvYQ11kCWSjsQt1e.jpg"},
+    {title:"The Conjuring", category:["horror"], img:"https://image.tmdb.org/t/p/w600_and_h900_bestv2/wVYREutTvNU1ZDY58i3QPnhGJTK.jpg"},
+    {title:"John Wick 4", category:["action","recent"], img:"https://image.tmdb.org/t/p/w600_and_h900_bestv2/vZloFAK7NmvMGKE7VkbfqytFVR.jpg"},
+    {title:"Demon Slayer", category:["cartoons","action"], img:"https://image.tmdb.org/t/p/w600_and_h900_bestv2/6t2iM7c3W7b5b0iM3n2JjF8tA0W.jpg"},
+    {title:"Squid Game S2", category:["series","trending"], img:"https://image.tmdb.org/t/p/w600_and_h900_bestv2/dDlEmu3kKLmBZmwzBrk2Snq0s0A.jpg"},
+];
+
+const categories = ["recent","trending","series","action","romance","horror","cartoons"];
+categories.forEach(cat => {
+    const container = document.getElementById(cat);
+    movies.filter(m => m.category.includes(cat)).forEach(movie => {
+        const card = document.createElement('div');
+        card.className = 'movie-card';
+        card.innerHTML = `
+            <img src="${movie.img}" alt="${movie.title}">
+            <div class="movie-info">
+                <div class="movie-title">${movie.title}</div>
+                <div class="btn-group">
+                    <button class="btn watch-btn" onclick="alert('Watch Online: ${movie.title} - Coming soon!')">
+                        <i class="fas fa-play"></i> Watch
+                    </button>
+                    <button class="btn download-btn" onclick="window.open('https://wa.me/250793673812?text=Please%20send%20me%3A%20${encodeURIComponent(movie.title)}','_blank')">
+                        <i class="fas fa-download"></i> Download
+                    </button>
+                </div>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+});
+
+// Search + Language + Mobile Menu + Modals
+document.getElementById('searchInput').addEventListener('input', e => {
+    const term = e.target.value.toLowerCase();
+    document.querySelectorAll('.movie-card').forEach(c => {
+        c.style.display = c.querySelector('.movie-title').textContent.toLowerCase().includes(term) ? 'block' : 'none';
+    });
+});
+
+function changeLanguage(lang) {
+    document.querySelectorAll('[data-en]').forEach(el => {
+        el.textContent = el.getAttribute(`data-${lang}`) || el.getAttribute('data-en');
+    });
+}
+
+function toggleMenu() {
+    const menu = document.getElementById('mobileNav');
+    menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
+}
+
+function openModal(id) { document.getElementById(id).style.display = "flex"; }
+function closeModal(id) { document.getElementById(id).style.display = "none"; }
+window.onclick = e => { if(e.target.classList.contains('modal')) e.target.style.display = "none"; }
+</script>
+</body>
+</html>

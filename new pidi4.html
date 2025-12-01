@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P&G Admin Panel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        :root { --green:#00ff88; --dark:#112211; --bg:#0a1a0f; }
+        body { font-family:Arial; background:var(--bg); color:white; padding:20px; text-align:center; }
+        .container { max-width:600px; margin:50px auto; background:var(--dark); padding:40px; border-radius:20px; border:3px solid var(--green); }
+        input, select, button { width:100%; padding:15px; margin:12px 0; border-radius:50px; border:none; font-size:1rem; }
+        input, select { background:#223322; color:white; }
+        button { background:var(--green); color:black; font-weight:bold; cursor:pointer; }
+        h1 { color:var(--green); }
+        .hidden { display:none; }
+        .movie-preview { margin-top:20px; padding:15px; background:#223322; border-radius:15px; }
+        .movie-preview img { width:150px; border-radius:10px; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="loginBox">
+    <h1>P&G ADMIN PANEL</h1>
+    <p>Enter admin password</p>
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="checkPassword()">Login</button>
+</div>
+
+<div class="container hidden" id="adminPanel">
+    <h1>Add New Movie</h1>
+    
+    <input type="text" id="title" placeholder="Movie Title (e.g. Avatar 2)">
+    
+    <select id="categories" multiple size="6">
+        <option value="recent">Recent</option>
+        <option value="trending">Trending</option>
+        <option value="series">Series</option>
+        <option value="action">Action</option>
+        <option value="romance">Romance</option>
+        <option value="horror">Horror</option>
+        <option value="cartoons">Cartoons</option>
+    </select>
+    <small>Hold Ctrl (or Cmd) to select multiple</small>
+    
+    <input type="text" id="poster" placeholder="Poster URL (from TMDB or Google)">
+    <small>Example: https://image.tmdb.org/t/p/w600_and_h900_bestv2/xyz.jpg</small>
+    
+    <button onclick="addMovie()">ADD MOVIE TO WEBSITE</button>
+
+    <div id="preview" class="movie-preview hidden">
+        <h3>Preview:</h3>
+        <img id="prevImg" src="" alt="Poster">
+        <p id="prevTitle"></p>
+        <p style="color:#00ff88;">Successfully added! Refresh P&G.com to see it!</p>
+    </div>
+
+    <br><br>
+    <button onclick="location.reload()">Logout</button>
+</div>
+
+<script>
+// CHANGE THIS PASSWORD IF YOU WANT
+const ADMIN_PASSWORD = "pgadmin2025";
+
+function checkPassword() {
+    if (document.getElementById('password').value === ADMIN_PASSWORD) {
+        document.getElementById('loginBox').classList.add('hidden');
+        document.getElementById('adminPanel').classList.remove('hidden');
+    } else {
+        alert("Wrong password!");
+    }
+}
+
+function addMovie() {
+    const title = document.getElementById('title').value.trim();
+    const poster = document.getElementById('poster').value.trim();
+    const selected = Array.from(document.getElementById('categories').selectedOptions).map(o => o.value);
+
+    if (!title || !poster || selected.length === 0) {
+        alert("Please fill all fields!");
+        return;
+    }
+
+    const newMovie = {
+        title: title,
+        category: selected,
+        img: poster
+    };
+
+    // Save to browser (will stay forever on your device)
+    let movies = JSON.parse(localStorage.getItem('pg_movies') || '[]');
+    movies.push(newMovie);
+    localStorage.setItem('pg_movies', JSON.stringify(movies));
+
+    // Show preview
+    document.getElementById('prevTitle').textContent = title;
+    document.getElementById('prevImg').src = poster;
+    document.getElementById('preview').classList.remove('hidden');
+
+    // Clear form
+    document.getElementById('title').value = '';
+    document.getElementById('poster').value = '';
+    document.getElementById('categories').selectedIndex = -1;
+
+    alert(title + " added successfully! Refresh the main site to see it!");
+}
+</script>
+</body>
+</html>
